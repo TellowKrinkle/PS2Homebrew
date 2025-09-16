@@ -1,0 +1,54 @@
+.vu
+.globl vubeg
+.globl vuend
+.globl vuatan
+.globl vuexp
+.globl vurcpr
+.globl vursqrt
+.globl vusin
+.globl vusqrt
+
+.macro EFULOOP OP
+	NOP  XITOP  VI1
+	NOP  IADDIU VI2, VI1, 0
+	NOP  LQI    VF2, (VI1++)
+	NOP  IADDIU VI3, VI2, 513
+	NOP  \OP    P, VF2x
+0:
+	NOP  \OP    P, VF2y
+	NOP  MFP.x  VF3x, P
+	NOP  \OP    P, VF2z
+	NOP  MFP.y  VF3y, P
+	NOP  \OP    P, VF2w
+	NOP  MFP.z  VF3z, P
+	NOP  LQI    VF2, (VI1++)
+	NOP  \OP    P, VF2x
+	NOP  MFP.w  VF3w, P
+	NOP  IBNE   VI1, VI3, 0b
+	NOP  SQI    VF3, (VI2++)
+
+	NOP[E] NOP
+	NOP    NOP
+.endm
+
+vubeg:
+
+vuatan:
+	EFULOOP OP=EATAN
+
+vuexp:
+	EFULOOP OP=EEXP
+
+vurcpr:
+	EFULOOP OP=ERCPR
+
+vursqrt:
+	EFULOOP OP=ERSQRT
+
+vusin:
+	EFULOOP OP=ESIN
+
+vusqrt:
+	EFULOOP OP=ESQRT
+
+vuend:
